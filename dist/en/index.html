@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Delicious Recipes • Mancare de mancat</title><link rel="stylesheet" href="/_astro/index.CwnW19AD.css"></head> <body class="min-h-screen"> <header class="flex items-center gap-4 p-4 border-b bg-white shadow-sm"> <a class="header-link" href="/en/">Mancare de mancat</a> <div class="ml-auto"> <nav class="flex gap-2" aria-label="Language switcher"> <a role="button" class="px-2 py-1 rounded bg-amber-600 text-white" href="/en/" on:click="(e) => {
+      e.preventDefault();
+      document.cookie = `lang=${l}; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem(&#34;lang&#34;, l);
+      location.href = `/${l}/`;
+    }" title="Switch to en"> EN </a><a role="button" class="px-2 py-1 rounded text-amber-600 hover:bg-amber-50" href="/ro/" on:click="(e) => {
+      e.preventDefault();
+      document.cookie = `lang=${l}; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem(&#34;lang&#34;, l);
+      location.href = `/${l}/`;
+    }" title="Switch to ro"> RO </a> <button id="detect-lang" class="px-2 py-1 rounded text-sm border ml-2" title="Auto-detect language">Auto</button> </nav> <script type="module">
+  // On first load, if localStorage lang differs from route, consider redirecting.
+  // NOTE: we don't auto-redirect here to avoid surprising the user; users can change via the switcher.
+  const stored = localStorage.getItem('lang');
+  if (stored && window.location.pathname.startsWith('/')) {
+    // intentionally not redirecting automatically
+  }
+
+  // Auto-detect button: prefers navigator.language and optionally geolocation (if user allows)
+  document.getElementById('detect-lang')?.addEventListener('click', async () => {
+    // Try navigator.language first
+    const nav = (navigator.language || navigator.languages?.[0] || '').toLowerCase();
+    if (nav.startsWith('ro')) {
+      document.cookie = `lang=ro; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'ro');
+      location.href = '/ro/';
+      return;
+    }
+    if (nav.startsWith('en')) {
+      document.cookie = `lang=en; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'en');
+      location.href = '/en/';
+      return;
+    }
+
+    // As a bonus, ask for geolocation to check if the user is in Romania (country code 40)
+    try {
+      const pos = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+      });
+      // We don't have a geo-to-country mapping here; to keep things private we won't call external APIs.
+      // If you want server-side geo-IP detection instead, we can add that (requires an API or hosting provider feature).
+      alert('Location obtained. Falling back to English for unknown region.');
+      document.cookie = `lang=en; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'en');
+      location.href = '/en/';
+    } catch (err) {
+      alert('Auto-detect failed — falling back to English.');
+      document.cookie = `lang=en; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'en');
+      location.href = '/en/';
+    }
+  });
+</script> </div> </header> <main class="container mx-auto p-6">  <div class="flex items-center justify-between mb-6"> <h1 class="text-3xl font-bold">Delicious Recipes</h1> </div>  <div class="flex gap-2 mb-6 flex-wrap"> <button class="category-btn border px-3 py-1 rounded-full text-sm text-gray-700 hover:bg-amber-50" data-cat="all"> All categories </button><button class="category-btn border px-3 py-1 rounded-full text-sm text-gray-700 hover:bg-amber-50" data-cat="traditional"> Traditional </button><button class="category-btn border px-3 py-1 rounded-full text-sm text-gray-700 hover:bg-amber-50" data-cat="poultry"> Poultry </button> </div> <ul id="recipes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-6"> <li data-category="traditional" class="card"> <a class="block" href="/en/recipes/sarmale"> <div class="flex items-start justify-between"> <div> <h2 class="text-xl font-semibold">Stuffed Cabbage Rolls</h2> <p class="text-gray-600 mt-1">Traditional stuffed cabbage rolls with meat and sauerkraut.</p> </div> <div class="ml-4"> <span class="badge bg-amber-50 text-amber-700">Traditional</span> </div> </div> </a> </li><li data-category="poultry" class="card"> <a class="block" href="/en/recipes/tocanita-de-pui"> <div class="flex items-start justify-between"> <div> <h2 class="text-xl font-semibold">Chicken Stew</h2> <p class="text-gray-600 mt-1">A cozy home-style stew.</p> </div> <div class="ml-4"> <span class="badge bg-rose-50 text-rose-700">Poultry</span> </div> </div> </a> </li> </ul> <script type="module">
+    (function () {
+      const list = document.getElementById('recipes-list');
+      const buttons = Array.from(document.querySelectorAll('.category-btn')) as HTMLElement[];
+      function setActive(btn: HTMLElement) {
+        buttons.forEach(b => b.classList.remove('bg-amber-50','border-amber-200','text-amber-700'));
+        btn.classList.add('bg-amber-50','border-amber-200','text-amber-700');
+      }
+      buttons.forEach(b => b.addEventListener('click', () => {
+        setActive(b as HTMLElement);
+        const cat = b.getAttribute('data-cat');
+        Array.from(list.children).forEach(li => {
+          (li as HTMLElement).style.display = (cat === 'all' || li.dataset.category === cat) ? '' : 'none';
+        });
+      }));
+      // Activate "all" by default
+      const allBtn = buttons.find(b => b.getAttribute('data-cat') === 'all');
+      if (allBtn) setActive(allBtn as HTMLElement);
+    })();
+  </script>  </main> <footer class="text-center text-sm p-6 text-gray-500">© 2026 Mancare de mancat</footer> </body></html>

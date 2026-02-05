@@ -1,0 +1,71 @@
+---
+// Language switcher component
+// Props: lang - current language code (e.g. 'en' or 'ro')
+const { lang } = Astro.props;
+import { SUPPORTED_LOCALES } from '../lib/i18n';
+---
+<nav class="flex gap-2" aria-label="Language switcher">
+  {SUPPORTED_LOCALES.map((l) => (
+    <a
+      role="button"
+      class={`px-2 py-1 rounded ${l === lang ? 'bg-amber-600 text-white' : 'text-amber-600 hover:bg-amber-50'}`}
+      href={`/${l}/`}
+      on:click={/* prevent default and handle language preference in client */ (e) => {
+        e.preventDefault();
+        // Persist selection in cookie and localStorage so future visits prefer it
+        document.cookie = `lang=${l}; path=/; max-age=${60 * 60 * 24 * 365}`; // 1 year
+        localStorage.setItem('lang', l);
+        // navigate to the requested language route
+        location.href = `/${l}/`;
+      }}
+      title={`Switch to ${l}`}>
+      {l.toUpperCase()}
+    </a>
+  ))}
+  <button id="detect-lang" class="px-2 py-1 rounded text-sm border ml-2" title="Auto-detect language">Auto</button>
+</nav>
+
+<script type="module">
+  // On first load, if localStorage lang differs from route, consider redirecting.
+  // NOTE: we don't auto-redirect here to avoid surprising the user; users can change via the switcher.
+  const stored = localStorage.getItem('lang');
+  if (stored && window.location.pathname.startsWith('/')) {
+    // intentionally not redirecting automatically
+  }
+
+  // Auto-detect button: prefers navigator.language and optionally geolocation (if user allows)
+  document.getElementById('detect-lang')?.addEventListener('click', async () => {
+    // Try navigator.language first
+    const nav = (navigator.language || navigator.languages?.[0] || '').toLowerCase();
+    if (nav.startsWith('ro')) {
+      document.cookie = `lang=ro; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'ro');
+      location.href = '/ro/';
+      return;
+    }
+    if (nav.startsWith('en')) {
+      document.cookie = `lang=en; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'en');
+      location.href = '/en/';
+      return;
+    }
+
+    // As a bonus, ask for geolocation to check if the user is in Romania (country code 40)
+    try {
+      const pos = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+      });
+      // We don't have a geo-to-country mapping here; to keep things private we won't call external APIs.
+      // If you want server-side geo-IP detection instead, we can add that (requires an API or hosting provider feature).
+      alert('Location obtained. Falling back to English for unknown region.');
+      document.cookie = `lang=en; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'en');
+      location.href = '/en/';
+    } catch (err) {
+      alert('Auto-detect failed — falling back to English.');
+      document.cookie = `lang=en; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'en');
+      location.href = '/en/';
+    }
+  });
+</script>

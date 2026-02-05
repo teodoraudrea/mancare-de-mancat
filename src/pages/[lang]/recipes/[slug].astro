@@ -1,0 +1,107 @@
+---
+const { lang, slug } = Astro.params;
+import Layout from '../../../components/Layout.astro';
+import { recipes } from '../../../content/recipes';
+import { loadMessages, SUPPORTED_LOCALES } from '../../../lib/i18n';
+const messages = await loadMessages(lang);
+const recipe = recipes.find((r) => r.slug === slug);
+if (!recipe) {
+  throw new Error('Recipe not found');
+}
+const RecipeContent = recipe.component;
+const baseUrl = Astro.site ?? new URL('https://example.com');
+const categories = messages.categories ?? {};
+const canonicalUrl = new URL(`/${lang}/recipes/${slug}`, baseUrl).toString();
+const feedUrl = new URL(`/${lang}/rss.xml`, baseUrl).toString();
+const alternates = SUPPORTED_LOCALES.map((l) => ({
+  hrefLang: l === 'ro' ? 'ro' : 'en',
+  href: new URL(`/${l}/recipes/${slug}`, baseUrl).toString()
+})).concat([{ hrefLang: 'x-default', href: new URL(`/ro/recipes/${slug}`, baseUrl).toString() }]);
+const categoryLabel = categories[recipe.category] || recipe.category;
+const recipeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Recipe',
+  name: recipe.titles[lang],
+  description: recipe.description[lang],
+  inLanguage: lang,
+  recipeCategory: categoryLabel,
+  recipeIngredient: recipe.ingredients[lang],
+  recipeInstructions: recipe.steps[lang].map((s, idx) => ({
+    '@type': 'HowToStep',
+    text: s,
+    position: idx + 1
+  })),
+  url: canonicalUrl
+};
+
+// Pre-generate all language + slug combinations so dynamic routes work in static builds
+export async function getStaticPaths() {
+  const paths: { params: { lang: string; slug: string } }[] = [];
+  for (const l of SUPPORTED_LOCALES) {
+    for (const r of recipes) {
+      paths.push({ params: { lang: l, slug: r.slug } });
+    }
+  }
+  return paths;
+}
+---
+<Layout
+  lang={lang}
+  title={recipe.titles[lang]}
+  description={recipe.description[lang]}
+  canonicalUrl={canonicalUrl}
+  alternates={alternates}
+  feedUrl={feedUrl}
+  ogType="article"
+  keywords={[categoryLabel, messages.brand, recipe.titles[lang]]}
+>
+  <div class="mb-4 flex items-center justify-between">
+    <div>
+      <a class="text-sm text-amber-600 hover:underline inline-block" href={`/${lang}/`}>&larr; {messages.back}</a>
+      <h1 class="text-3xl font-extrabold mt-2">{recipe.titles[lang]}</h1>
+      <p class="text-gray-600 mt-1">{recipe.description[lang]}</p>
+    </div>
+    <div class="ml-4">
+      <span class={`badge ${recipe.category === 'traditional' ? 'bg-amber-50 text-amber-700' : recipe.category === 'poultry' ? 'bg-rose-50 text-rose-700' : ''}`}>{categoryLabel}</span>
+    </div>
+  </div>
+
+  {RecipeContent ? <div id="mdx-body" class="mt-6 space-y-6 leading-relaxed text-lg"><RecipeContent /></div> : null} 
+
+  <script type="application/ld+json">
+    {JSON.stringify(recipeJsonLd)}
+  </script>
+
+  <script type="module">
+    // Only show the MDX sections that match the current language (client-side helper).
+    // MDX files should wrap localized blocks in <div class="lang-ro"> and <div class="lang-en">.
+    (function () {
+      const lang = '{lang}';
+      const root = document.getElementById('mdx-body');
+      if (!root) return;
+      const roEls = root.querySelectorAll('.lang-ro');
+      const enEls = root.querySelectorAll('.lang-en');
+      if (lang === 'ro') {
+        roEls.forEach((e) => (e.style.display = ''));
+        enEls.forEach((e) => (e.style.display = 'none'));
+      } else {
+        roEls.forEach((e) => (e.style.display = 'none'));
+        enEls.forEach((e) => (e.style.display = ''));
+      }
+    })();
+  </script>
+
+  <h3 class="font-semibold">{messages.ingredients}</h3>
+  <ul class="list-disc ml-6 mb-4">
+    {recipe.ingredients[lang].map((i) => (
+      <li>{i}</li>
+    ))}
+  </ul>
+
+  <h3 class="font-semibold">{messages.steps}</h3>
+  <ol class="list-decimal ml-6">
+    {recipe.steps[lang].map((s) => (
+      <li class="mb-2">{s}</li>
+    ))}
+  </ol>
+</Layout>

@@ -1,0 +1,16 @@
+{
+  "brand": "Mancare de mancat",
+  "homeTitle": "Delicious Recipes",
+  "homeDescription": "A curated collection of Romanian-inspired recipes, with clear steps and ingredients in both Romanian and English.",
+  "recipes": "Recipes",
+  "ingredients": "Ingredients",
+  "steps": "Steps",
+  "language": "Language",
+  "back": "Back",
+  "categories": {
+    "traditional": "Traditional",
+    "poultry": "Poultry",
+    "uncategorized": "Uncategorized"
+  },
+  "allCategories": "All categories"
+} 

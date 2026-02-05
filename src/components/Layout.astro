@@ -1,0 +1,83 @@
+---
+// Layout wrapper: handles loading messages for the specified language and provides site chrome.
+// Props:
+//  - title?: page title
+//  - description?: meta description for the page
+//  - canonicalUrl?: explicit canonical URL for the page
+//  - alternates?: hreflang links for language variants
+//  - keywords?: comma-separated keywords or array of keywords
+//  - ogType?: Open Graph type (defaults to 'website')
+//  - feedUrl?: RSS feed URL for the current language
+//  - lang: current language (defaults to 'ro' per project preference)
+const {
+  title = '',
+  description,
+  canonicalUrl,
+  alternates = [],
+  keywords,
+  ogType = 'website',
+  feedUrl,
+  lang = 'ro'
+} = Astro.props;
+import '../styles/global.css';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import { loadMessages } from '../lib/i18n';
+// Load localized UI strings on the server for the language-aware pages.
+const messages = await loadMessages(lang);
+const metaDescription = description || messages.homeDescription || messages.brand;
+const canonical = canonicalUrl || (Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined);
+const ogLocale = lang === 'ro' ? 'ro_RO' : 'en_US';
+const keywordString = Array.isArray(keywords) ? keywords.join(', ') : keywords;
+const orgUrl = Astro.site ? new URL('/', Astro.site).toString() : undefined;
+const organizationJsonLd = orgUrl
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: messages.brand,
+      url: orgUrl
+    }
+  : null;
+---
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title ? `${title} • ${messages.brand}` : messages.brand}</title>
+    <meta name="description" content={metaDescription} />
+    <meta name="robots" content="index,follow" />
+    <meta
+      name="googlebot"
+      content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1"
+    />
+    {keywordString ? <meta name="keywords" content={keywordString} /> : null}
+    {canonical ? <link rel="canonical" href={canonical} /> : null}
+    {alternates?.length
+      ? alternates.map((alt) => <link rel="alternate" hreflang={alt.hrefLang} href={alt.href} />)
+      : null}
+    <meta property="og:title" content={title ? `${title} • ${messages.brand}` : messages.brand} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:type" content={ogType} />
+    {canonical ? <meta property="og:url" content={canonical} /> : null}
+    <meta property="og:site_name" content={messages.brand} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {feedUrl ? <link rel="alternate" type="application/rss+xml" title={`${messages.brand} RSS`} href={feedUrl} /> : null}
+    {organizationJsonLd ? (
+      <script type="application/ld+json" set:html={JSON.stringify(organizationJsonLd)} />
+    ) : null}
+  </head>
+  <body class="min-h-screen">
+    <header class="flex items-center gap-4 p-4 border-b bg-white shadow-sm">
+      <a class="header-link" href={`/${lang}/`}>{messages.brand}</a>
+      <div class="ml-auto">
+        <LanguageSwitcher lang={lang} />
+      </div>
+    </header>
+
+    <main class="container mx-auto p-6">
+      <slot />
+    </main>
+
+    <footer class="text-center text-sm p-6 text-gray-500">© {new Date().getFullYear()} {messages.brand}</footer>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+---
+---
+// Static client-side language detector. This avoids requiring a server adapter for SSR.
+// Behavior: check cookie -> localStorage -> navigator.language -> default to 'ro'.
+---
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mancare de mancat — Detecting language</title>
+  </head>
+  <body class="min-h-screen flex items-center justify-center">
+    <div class="text-center">
+      <p>Detecting your preferred language…</p>
+      <noscript>
+        <p>JavaScript is required for automatic redirection. Visit <a href="/ro/">Romanian</a> or <a href="/en/">English</a>.</p>
+      </noscript>
+    </div>
+
+    <script>
+      (function () {
+        const cookieMatch = document.cookie.match(/(^|;)\s*lang=([^;]+)/);
+        const cookieLang = cookieMatch ? cookieMatch[2] : null;
+        const stored = localStorage.getItem('lang');
+        const nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+
+        const resolveLang = (val) => {
+          if (!val) return 'ro';
+          const v = val.toLowerCase();
+          if (v.startsWith('ro')) return 'ro';
+          if (v.startsWith('en')) return 'en';
+          return 'ro';
+        };
+
+        const pref = cookieLang || stored || nav;
+        const lang = resolveLang(pref);
+
+        // Persist user preference so future visits are consistent
+        document.cookie = `lang=${lang}; path=/; max-age=${60 * 60 * 24 * 365}`;
+        localStorage.setItem('lang', lang);
+
+        location.href = `/${lang}/`;
+      })();
+    </script>
+  </body>
+</html>
+---

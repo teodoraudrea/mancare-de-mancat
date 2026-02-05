@@ -1,0 +1,16 @@
+{
+  "brand": "Mancare de mancat",
+  "homeTitle": "Rețete Delicioase",
+  "homeDescription": "O colecție atent aleasă de rețete cu inspirație românească, cu pași clari și ingrediente în română și engleză.",
+  "recipes": "Rețete",
+  "ingredients": "Ingrediente",
+  "steps": "Pași",
+  "language": "Limba",
+  "back": "Înapoi",
+  "categories": {
+    "traditional": "Tradițional",
+    "poultry": "Pui",
+    "uncategorized": "Fără categorie"
+  },
+  "allCategories": "Toate categoriile"
+} 

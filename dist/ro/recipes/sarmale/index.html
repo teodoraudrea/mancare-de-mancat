@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="ro"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sarmale • Mancare de mancat</title><link rel="stylesheet" href="/_astro/index.CwnW19AD.css"></head> <body class="min-h-screen"> <header class="flex items-center gap-4 p-4 border-b bg-white shadow-sm"> <a class="header-link" href="/ro/">Mancare de mancat</a> <div class="ml-auto"> <nav class="flex gap-2" aria-label="Language switcher"> <a role="button" class="px-2 py-1 rounded text-amber-600 hover:bg-amber-50" href="/en/" on:click="(e) => {
+      e.preventDefault();
+      document.cookie = `lang=${l}; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem(&#34;lang&#34;, l);
+      location.href = `/${l}/`;
+    }" title="Switch to en"> EN </a><a role="button" class="px-2 py-1 rounded bg-amber-600 text-white" href="/ro/" on:click="(e) => {
+      e.preventDefault();
+      document.cookie = `lang=${l}; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem(&#34;lang&#34;, l);
+      location.href = `/${l}/`;
+    }" title="Switch to ro"> RO </a> <button id="detect-lang" class="px-2 py-1 rounded text-sm border ml-2" title="Auto-detect language">Auto</button> </nav> <script type="module">
+  // On first load, if localStorage lang differs from route, consider redirecting.
+  // NOTE: we don't auto-redirect here to avoid surprising the user; users can change via the switcher.
+  const stored = localStorage.getItem('lang');
+  if (stored && window.location.pathname.startsWith('/')) {
+    // intentionally not redirecting automatically
+  }
+
+  // Auto-detect button: prefers navigator.language and optionally geolocation (if user allows)
+  document.getElementById('detect-lang')?.addEventListener('click', async () => {
+    // Try navigator.language first
+    const nav = (navigator.language || navigator.languages?.[0] || '').toLowerCase();
+    if (nav.startsWith('ro')) {
+      document.cookie = `lang=ro; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'ro');
+      location.href = '/ro/';
+      return;
+    }
+    if (nav.startsWith('en')) {
+      document.cookie = `lang=en; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'en');
+      location.href = '/en/';
+      return;
+    }
+
+    // As a bonus, ask for geolocation to check if the user is in Romania (country code 40)
+    try {
+      const pos = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+      });
+      // We don't have a geo-to-country mapping here; to keep things private we won't call external APIs.
+      // If you want server-side geo-IP detection instead, we can add that (requires an API or hosting provider feature).
+      alert('Location obtained. Falling back to English for unknown region.');
+      document.cookie = `lang=en; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'en');
+      location.href = '/en/';
+    } catch (err) {
+      alert('Auto-detect failed — falling back to English.');
+      document.cookie = `lang=en; path=/; max-age=${60 * 60 * 24 * 365}`;
+      localStorage.setItem('lang', 'en');
+      location.href = '/en/';
+    }
+  });
+</script> </div> </header> <main class="container mx-auto p-6">  <div class="mb-4 flex items-center justify-between"> <div> <a class="text-sm text-amber-600 hover:underline inline-block" href="/ro/">&larr; Înapoi</a> <h1 class="text-3xl font-extrabold mt-2">Sarmale</h1> <p class="text-gray-600 mt-1">Sarmale tradiționale cu carne și varză murată.</p> </div> <div class="ml-4"> <span class="badge bg-amber-50 text-amber-700">Tradițional</span> </div> </div> <div id="mdx-body" class="mt-6 space-y-6 leading-relaxed text-lg"><div class="lang-ro"><h2 id="notițe">Notițe</h2><p>Acestea sunt rețetele tradiționale de sarmale. Poți adăuga aici informații adiționale, fotografii sau variații ale rețetei.</p></div>
+<div class="lang-en"><h2 id="notes">Notes</h2><p>These are the traditional sarmale recipes. You can add images, variations, or extra notes here.</p></div></div><script type="module">
+    // Only show the MDX sections that match the current language (client-side helper).
+    // MDX files should wrap localized blocks in <div class="lang-ro"> and <div class="lang-en">.
+    (function () {
+      const lang = '{lang}';
+      const root = document.getElementById('mdx-body');
+      if (!root) return;
+      const roEls = root.querySelectorAll('.lang-ro');
+      const enEls = root.querySelectorAll('.lang-en');
+      if (lang === 'ro') {
+        roEls.forEach((e) => (e.style.display = ''));
+        enEls.forEach((e) => (e.style.display = 'none'));
+      } else {
+        roEls.forEach((e) => (e.style.display = 'none'));
+        enEls.forEach((e) => (e.style.display = ''));
+      }
+    })();
+  </script> <h3 class="font-semibold">Ingrediente</h3> <ul class="list-disc ml-6 mb-4"> <li>Carne tocată</li><li>Varză murată</li><li>Orez</li><li>Ceapă</li><li>Condimente</li> </ul> <h3 class="font-semibold">Pași</h3> <ol class="list-decimal ml-6"> <li class="mb-2">Se călește ceapa, se mixează cu carne și orez.</li><li class="mb-2">Se rulează în foi de varză și se fierb.</li> </ol>  </main> <footer class="text-center text-sm p-6 text-gray-500">© 2026 Mancare de mancat</footer> </body></html>

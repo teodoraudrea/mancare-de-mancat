@@ -1,0 +1,20 @@
+{
+  "name": "mancare-de-mancat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.17.1",
+    "@astrojs/mdx": "^4.3.13"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19",
+    "postcss": "^8.4.24",
+    "autoprefixer": "^10.4.14"
+  }
+}
